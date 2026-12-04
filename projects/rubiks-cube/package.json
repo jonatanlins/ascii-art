@@ -1,0 +1,18 @@
+{
+  "name": "cli-rubiks-cube",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A real-time 3D Rubik's Cube for your terminal, in pure JavaScript with zero dependencies",
+  "type": "module",
+  "author": "Jonatan Lins",
+  "repository": "jonatanlins/cli-rubiks-cube",
+  "bin": { "cli-rubiks-cube": "./bin/cube.js" },
+  "scripts": {
+    "start": "node bin/cube.js",
+    "test": "node test/cube.test.js",
+    "record:demo": "bash scripts/render-media.sh"
+  },
+  "keywords": ["rubiks-cube", "terminal", "3d", "rasterizer", "truecolor", "cli", "nodejs"],
+  "engines": { "node": ">=18.0.0" },
+  "license": "MIT"
+}

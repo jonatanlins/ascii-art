@@ -72,10 +72,36 @@ ascii-art            # Interactive picker
 ascii-art fire --hud # Or cli-ocean / cli-fire / cli-rubiks-cube
 ```
 
+### Run with Nix
+
+Run directly without cloning (requires Nix with flakes enabled):
+
+```bash
+nix run github:jonatanlins/ascii-art            # Interactive picker
+nix run github:jonatanlins/ascii-art#ocean      # CLI Ocean
+nix run github:jonatanlins/ascii-art#fire       # CLI Fire
+nix run github:jonatanlins/ascii-art#cube       # CLI Rubik's Cube
+nix run github:jonatanlins/ascii-art#ocean -- --biome abyss --hud
+```
+
+Install all four CLIs (`ascii-art`, `cli-ocean`, `cli-fire`, `cli-rubiks-cube`) into your profile:
+
+```bash
+nix profile install github:jonatanlins/ascii-art
+```
+
+For NixOS / Home Manager, add this repo as a flake input and apply `overlays.default` (exposes `pkgs.ascii-art`). To enter a lightweight Node.js dev shell locally:
+
+```bash
+nix develop
+```
+
 ## Repository Structure
 
 ```text
 ascii-art/
+├── flake.nix                # Nix flake (packages, apps, devShell, overlay, formatter)
+├── package.nix              # Standalone callPackage-compatible Nix derivation
 ├── bin/ascii-art.mjs        # Unified CLI launcher & interactive TTY picker
 ├── shared/                  # Reusable zero-dependency terminal & media utilities
 │   ├── ansi.mjs             # ANSI constants, TrueColor/256-color helpers, half-block renderer
@@ -87,14 +113,14 @@ ascii-art/
 │   ├── ocean/               # Procedural 3D underwater engine
 │   ├── fire/                # Classic Doom fire algorithm
 │   └── rubiks-cube/         # Interactive 3D Rubik's Cube
-└── .github/workflows/ci.yml # Node 20 & 24 test + smoke checks
+└── .github/workflows/ci.yml # Node 20 & 24 test + smoke checks, Nix flake check
 ```
 
 ## Adding a New Project
 
 1. Create `projects/<name>/` with `bin/`, `src/`, `test/`, `package.json`, and `README.md`.
 2. Reuse `shared/ansi.mjs`, `shared/terminal.mjs`, and `shared/asciicast.mjs` via relative ESM imports.
-3. Register the project in root [`bin/ascii-art.mjs`](bin/ascii-art.mjs) and [`package.json`](package.json) (`bin` and `scripts`, plus `test`).
+3. Register the project in root [`bin/ascii-art.mjs`](bin/ascii-art.mjs), [`package.json`](package.json) (`bin` and `scripts`, plus `test`), and `apps` in [`flake.nix`](flake.nix) (binaries in `package.nix` are wrapped automatically from `package.json`).
 4. Add a demo GIF (`assets/demo.gif`) and link it in this README.
 
 ## Scripts & Testing

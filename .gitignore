@@ -7,3 +7,5 @@ Thumbs.db
 *.cast
 .env
 .env.*
+result
+result-*

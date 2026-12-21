@@ -35,7 +35,8 @@
     "procedural-generation",
     "rubiks-cube",
     "doom-fire",
-    "monorepo"
+    "monorepo",
+    "nix"
   ],
   "engines": {
     "node": ">=20.0.0"

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import fs from 'node:fs';
+import { createAsciicastWriter } from '../../../shared/asciicast.mjs';
 import { hashSeed } from '../src/core/prng.mjs';
 import { createNoise } from '../src/core/noise.mjs';
 import { Framebuffer } from '../src/engine/framebuffer.mjs';
@@ -37,16 +37,8 @@ flora.ensurePopulated(camera, biome);
 particles.update(0.016, camera, flora.props);
 ecosystem.update(0.016, camera, biome, 0.016);
 
-const stream = fs.createWriteStream(outPath, { encoding: 'utf8' });
-const header = {
-  version: 2,
-  width: cols,
-  height: rows,
-  timestamp: Math.floor(Date.now() / 1000),
-  env: { TERM: 'xterm-256color', COLORTERM: 'truecolor' },
-};
-stream.write(JSON.stringify(header) + '\n');
-stream.write(JSON.stringify([0.0, 'o', '\x1b[?25l\x1b[2J\x1b[H']) + '\n');
+const writer = createAsciicastWriter(outPath, { cols, rows });
+writer.writeFrame(0.0, '\x1b[?25l\x1b[2J\x1b[H');
 
 let simTime = 0.016;
 
@@ -97,14 +89,10 @@ for (let frame = 0; frame < totalFrames; frame++) {
   particles.render(fb, camera, biome, simTime);
 
   const rawAnsi = presenter.present(fb);
-  const cleanAnsi = rawAnsi.replaceAll('\x1b[?2026h', '').replaceAll('\x1b[?2026l', '');
-  stream.write(JSON.stringify([tSec, 'o', cleanAnsi]) + '\n');
+  writer.writeFrame(tSec, rawAnsi);
 }
 
-stream.write(JSON.stringify([Number((totalFrames / fps).toFixed(4)), 'o', '\x1b[0m\x1b[?25h']) + '\n');
-await new Promise((resolve, reject) => {
-  stream.end(resolve);
-  stream.on('error', reject);
-});
+writer.writeFrame(totalFrames / fps, '\x1b[0m\x1b[?25h');
+await writer.close();
 
 console.log(`Recorded ${totalFrames} frames (${(totalFrames / fps).toFixed(1)}s @ ${fps} FPS, ${cols}x${rows}) -> ${outPath}`);

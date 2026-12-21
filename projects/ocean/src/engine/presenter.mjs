@@ -1,3 +1,14 @@
+import {
+  BG_DEFAULT,
+  CURSOR_HOME,
+  HALF_UPPER,
+  RESET,
+  SYNC_END,
+  SYNC_START,
+  bgRgb,
+  fgRgb,
+  moveTo,
+} from '../../../../shared/ansi.mjs';
 import { toByte } from '../core/color.mjs';
 import {
   MAT_WATER,
@@ -168,7 +179,7 @@ export class Presenter {
       const bgR = toByte((rBuf[iBL] + rBuf[iBR]) * 0.5);
       const bgG = toByte((gBuf[iBL] + gBuf[iBR]) * 0.5);
       const bgB = toByte((bBuf[iBL] + bBuf[iBR]) * 0.5);
-      out.ch = '▀';
+      out.ch = HALF_UPPER;
       out.fgR = fgR; out.fgG = fgG; out.fgB = fgB;
       out.bgR = bgR; out.bgG = bgG; out.bgB = bgB;
       out.hasBg = true;
@@ -296,9 +307,9 @@ export class Presenter {
     const full = this.forceFullRedraw;
     this.forceFullRedraw = false;
 
-    const parts = ['\x1b[?2026h'];
+    const parts = [SYNC_START];
     if (full) {
-      parts.push('\x1b[H');
+      parts.push(CURSOR_HOME);
     }
 
     let curX = full ? 0 : -1;
@@ -312,7 +323,7 @@ export class Presenter {
     for (let cy = 0; cy < rows; cy++) {
       if (cy === hudRowIdx) {
         // Always paint HUD cleanly on bottom row
-        parts.push(`\x1b[${rows};1H\x1b[48;2;7;14;24m\x1b[38;2;165;225;240m${hudData}`);
+        parts.push(`${moveTo(rows, 1)}${bgRgb(7, 14, 24)}${fgRgb(165, 225, 240)}${hudData}`);
         const base = cy * cols;
         for (let cx = 0; cx < cols; cx++) {
           prevChar[base + cx] = 0xffff;
@@ -344,22 +355,22 @@ export class Presenter {
         prevBg[idx] = qBg;
 
         if (curY !== cy || curX !== cx) {
-          parts.push(`\x1b[${cy + 1};${cx + 1}H`);
+          parts.push(moveTo(cy + 1, cx + 1));
           curY = cy;
           curX = cx;
         }
 
         if (activeBg !== qBg) {
           if (qBg === -1) {
-            parts.push('\x1b[49m');
+            parts.push(BG_DEFAULT);
           } else {
-            parts.push(`\x1b[48;2;${cell.bgR};${cell.bgG};${cell.bgB}m`);
+            parts.push(bgRgb(cell.bgR, cell.bgG, cell.bgB));
           }
           activeBg = qBg;
         }
 
         if (activeFg !== qFg) {
-          parts.push(`\x1b[38;2;${cell.fgR};${cell.fgG};${cell.fgB}m`);
+          parts.push(fgRgb(cell.fgR, cell.fgG, cell.fgB));
           activeFg = qFg;
         }
 
@@ -368,7 +379,7 @@ export class Presenter {
       }
     }
 
-    parts.push('\x1b[0m\x1b[?2026l');
+    parts.push(RESET, SYNC_END);
     return parts.join('');
   }
 

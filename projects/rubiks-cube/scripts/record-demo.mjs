@@ -1,6 +1,6 @@
 // Headless asciicast v2 generator: drives Cube + Renderer with a scripted
 // scramble/solve sequence (no TTY needed). Usage: node scripts/record-demo.mjs out.cast
-import { writeFileSync } from 'node:fs';
+import { writeAsciicast } from '../../../shared/asciicast.mjs';
 import { Cube } from '../src/cube.js';
 import { Renderer } from '../src/render.js';
 
@@ -12,12 +12,12 @@ r.resize(COLS, ROWS);
 
 const EASE = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const HELP = ' u d l r f b turn | arrows view | space scramble | q quit';
-const events = [['0', '\x1b[?1049h\x1b[?25l\x1b[2J']];
+const frames = [[0, '\x1b[?1049h\x1b[?25l\x1b[2J']];
 let time = 0;
 const view = { yaw: -Math.PI / 6, pitch: Math.PI / 7 };
 
 function frame(anim) {
-  events.push([time.toFixed(4), (r.draw(cube, view, anim), r.toAnsi(true, HELP))]);
+  frames.push([time, (r.draw(cube, view, anim), r.toAnsi(true, HELP))]);
   time += 1 / FPS;
 }
 const hold = (s) => { for (let i = 0; i < s * FPS; i++) { view.yaw += 0.012; frame(null); } };
@@ -43,6 +43,5 @@ hold(1);
 play(inverse(scramble), 130);
 hold(2.5);
 
-writeFileSync(out, [JSON.stringify({ version: 2, width: COLS, height: ROWS, env: { TERM: 'xterm-256color' } }),
-  ...events.map((e) => JSON.stringify([+e[0], 'o', e[1]]))].join('\n') + '\n');
-console.log(`wrote ${out}: ${events.length} frames, ${time.toFixed(1)}s`);
+writeAsciicast(out, { cols: COLS, rows: ROWS, frames });
+console.log(`wrote ${out}: ${frames.length} frames, ${time.toFixed(1)}s`);

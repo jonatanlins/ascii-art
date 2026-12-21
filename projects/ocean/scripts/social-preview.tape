@@ -1,5 +1,5 @@
 # Charm VHS tape for generating the 1280x640 GitHub Social Preview image.
-# Usage: npm run record:social   (or: nix run nixpkgs#vhs -- scripts/social-preview.tape)
+# Usage: npm --prefix projects/ocean run record:social   (or: nix run nixpkgs#vhs -- scripts/social-preview.tape)
 
 Set Shell "bash"
 Set TypingSpeed 1ms

@@ -20,12 +20,18 @@ A **real-time 3D Rubik's Cube for your terminal**, built in pure **Node.js (ESM,
 ## Quick Start
 
 ```bash
-git clone https://github.com/jonatanlins/cli-rubiks-cube.git
-cd cli-rubiks-cube
-npm start
+git clone https://github.com/jonatanlins/ascii-art.git
+cd ascii-art
+npm run cube
 ```
 
-Or link it as a command:
+Or run directly with Node:
+
+```bash
+node projects/rubiks-cube/bin/cube.js
+```
+
+Or link it as a command (from repository root):
 
 ```bash
 npm link
@@ -66,4 +72,4 @@ npm run record:demo # Regenerate assets/demo.gif (requires agg + ffmpeg)
 
 ## License
 
-[MIT](LICENSE) © 2026 Jonatan Lins
+[MIT](../../LICENSE) © 2026 Jonatan Lins

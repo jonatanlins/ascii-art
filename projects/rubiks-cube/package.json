@@ -5,7 +5,11 @@
   "description": "A real-time 3D Rubik's Cube for your terminal, in pure JavaScript with zero dependencies",
   "type": "module",
   "author": "Jonatan Lins",
-  "repository": "jonatanlins/cli-rubiks-cube",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jonatanlins/ascii-art.git",
+    "directory": "projects/rubiks-cube"
+  },
   "bin": { "cli-rubiks-cube": "./bin/cube.js" },
   "scripts": {
     "start": "node bin/cube.js",

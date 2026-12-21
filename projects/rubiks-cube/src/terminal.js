@@ -1,7 +1,9 @@
+import { supportsTruecolor } from '../../../shared/ansi.mjs';
+import { createTerminalSession } from '../../../shared/terminal.mjs';
 import { Cube } from './cube.js';
 import { Renderer } from './render.js';
 
-const HELP = ' u d l r f b: turn (Shift = reverse) | arrows: rotate view | space: scramble | backspace: reset | q: quit';
+const HELP = ' u d l r f b: turn (Shift = reverse) | arrows: rotate view | space: scramble | backspace: reset | q/esc: quit';
 const FACE_KEYS = 'UDLRFB';
 const EASE = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
@@ -11,35 +13,14 @@ export function run() {
     console.error('rubiks: this program needs an interactive terminal.');
     process.exit(1);
   }
-  const truecolor = /truecolor|24bit/i.test(process.env.COLORTERM || '');
+  const truecolor = supportsTruecolor();
   const cube = new Cube();
   const renderer = new Renderer();
   const view = { yaw: -Math.PI / 6, pitch: Math.PI / 7 };
   const queue = [];
   let current = null; // {face, dir, start, duration}
   let dirty = true;
-
-  const fit = () => { renderer.resize(stdout.columns, stdout.rows); dirty = true; };
-  fit();
-  stdout.on('resize', fit);
-
-  let restored = false;
-  const restore = () => {
-    if (restored) return;
-    restored = true;
-    stdout.write('\x1b[0m\x1b[?25h\x1b[?1049l');
-    if (stdin.isTTY) stdin.setRawMode(false);
-  };
-  const quit = (code = 0) => { clearInterval(timer); restore(); process.exit(code); };
-  process.on('exit', restore);
-  process.on('SIGINT', () => quit());
-  process.on('SIGTERM', () => quit());
-  process.on('uncaughtException', (e) => { restore(); console.error(e); process.exit(1); });
-
-  stdout.write('\x1b[?1049h\x1b[?25l\x1b[2J');
-  stdin.setRawMode(true);
-  stdin.resume();
-  stdin.setEncoding('utf8');
+  let timer = null;
 
   const scramble = () => {
     let prev = '';
@@ -51,21 +32,44 @@ export function run() {
     }
   };
 
-  stdin.on('data', (s) => {
-    const step = 0.12;
-    if (s === '\x03' || s === 'q' || s === 'Q') return quit();
-    if (s === '\x1b[A') view.pitch = Math.min(1.5, view.pitch + step);
-    else if (s === '\x1b[B') view.pitch = Math.max(-1.5, view.pitch - step);
-    else if (s === '\x1b[C') view.yaw -= step;
-    else if (s === '\x1b[D') view.yaw += step;
-    else if (s === ' ') scramble();
-    else if (s === '\x7f' || s === '\b') { queue.length = 0; current = null; cube.reset(); }
-    else if (s.length === 1 && FACE_KEYS.includes(s.toUpperCase()))
-      queue.push({ face: s.toUpperCase(), dir: s === s.toUpperCase() ? -1 : 1 });
-    dirty = true;
+  let session;
+  session = createTerminalSession({
+    stdin,
+    stdout,
+    onResize: ({ cols, rows }) => {
+      renderer.resize(cols, rows);
+      dirty = true;
+    },
+    onCleanup: () => {
+      if (timer) clearInterval(timer);
+    },
+    onKey: (key) => {
+      const step = 0.12;
+      if (key.name === 'ctrl+c' || key.name === 'escape' || key.name === 'q' || key.name === 'Q') {
+        session.stop(0);
+        return;
+      }
+      if (key.name === 'up') view.pitch = Math.min(1.5, view.pitch + step);
+      else if (key.name === 'down') view.pitch = Math.max(-1.5, view.pitch - step);
+      else if (key.name === 'right') view.yaw -= step;
+      else if (key.name === 'left') view.yaw += step;
+      else if (key.name === 'space') scramble();
+      else if (key.name === 'backspace') {
+        queue.length = 0;
+        current = null;
+        cube.reset();
+      } else if (key.ch.length === 1 && FACE_KEYS.includes(key.ch.toUpperCase())) {
+        queue.push({ face: key.ch.toUpperCase(), dir: key.ch === key.ch.toUpperCase() ? -1 : 1 });
+      }
+      dirty = true;
+    },
   });
 
-  const timer = setInterval(() => {
+  const initial = session.getSize();
+  renderer.resize(initial.cols, initial.rows);
+  session.start();
+
+  timer = setInterval(() => {
     const now = performance.now();
     if (!current && queue.length) {
       const m = queue.shift();
@@ -81,6 +85,6 @@ export function run() {
     if (!dirty) return;
     dirty = false;
     renderer.draw(cube, view, anim);
-    stdout.write(renderer.toAnsi(truecolor, cube.isSolved() && !current ? HELP + '  [solved]' : HELP));
+    session.write(renderer.toAnsi(truecolor, cube.isSolved() && !current ? HELP + '  [solved]' : HELP));
   }, 33);
 }

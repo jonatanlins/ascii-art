@@ -21,18 +21,18 @@ Every launch generates a new ocean from a deterministic seed — shuffling biome
 ## Quick Start
 
 ```bash
-git clone https://github.com/jonatanlins/cli-ocean.git
-cd cli-ocean
-npm start
+git clone https://github.com/jonatanlins/ascii-art.git
+cd ascii-art
+npm run ocean
 ```
 
 Or run directly with Node:
 
 ```bash
-node bin/cli-ocean.mjs
+node projects/ocean/bin/cli-ocean.mjs
 ```
 
-Optional local CLI link:
+Optional local CLI link (from repository root):
 
 ```bash
 npm link
@@ -116,4 +116,4 @@ All media in [`assets/`](assets/) is generated programmatically from [`scripts/r
 
 ## License
 
-[MIT](LICENSE) © 2026 Jonatan Lins
+[MIT](../../LICENSE) © 2026 Jonatan Lins

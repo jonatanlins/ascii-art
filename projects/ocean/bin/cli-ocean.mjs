@@ -11,8 +11,9 @@ import { renderTerrain } from '../src/world/terrain.mjs';
 import { FloraSystem } from '../src/world/flora.mjs';
 import { ParticleSystem } from '../src/world/particles.mjs';
 import { Ecosystem } from '../src/creatures/ecosystem.mjs';
-import { attachInput } from '../src/app/input.mjs';
+import { createOceanKeyHandler } from '../src/app/input.mjs';
 import { formatHud } from '../src/app/hud.mjs';
+import { createTerminalSession } from '../../../shared/terminal.mjs';
 
 function printHelp() {
   console.log(`CLI Ocean — Procedural Underwater 3D Terminal Animation
@@ -229,8 +230,6 @@ function runInteractive(opts) {
   let showHud = opts.hud;
   let paused = false;
   let running = true;
-  let cleanedUp = false;
-  let detachInput = () => {};
   let timer = null;
 
   let fpsCounter = 0;
@@ -238,49 +237,10 @@ function runInteractive(opts) {
   let fpsTimer = performance.now();
   let lastTime = performance.now();
 
-  function cleanupTerminal() {
-    if (cleanedUp) return;
-    cleanedUp = true;
-    running = false;
-    if (timer) clearTimeout(timer);
-    detachInput();
-    try {
-      process.stdout.write('\x1b[?2026l\x1b[0m\x1b[?25h\x1b[?1049l');
-    } catch {
-      // Ignore write failures during shutdown
-    }
-  }
-
-  function handleSignal() {
-    cleanupTerminal();
-    process.exit(0);
-  }
-
-  process.on('exit', cleanupTerminal);
-  process.on('SIGINT', handleSignal);
-  process.on('SIGTERM', handleSignal);
-  process.on('uncaughtException', (err) => {
-    cleanupTerminal();
-    console.error(err);
-    process.exit(1);
-  });
-
-  const onResize = () => {
-    const sz = getTermSize();
-    cols = sz.cols;
-    rows = sz.rows;
-    fb.resize(cols, rows);
-    presenter.resize(cols, rows);
-  };
-  process.stdout.on('resize', onResize);
-
-  // Enter alternate screen, hide cursor, clear
-  process.stdout.write('\x1b[?1049h\x1b[?25l\x1b[2J\x1b[H');
-
-  detachInput = attachInput({
+  let session;
+  const onKey = createOceanKeyHandler({
     onQuit: () => {
-      cleanupTerminal();
-      process.exit(0);
+      session.stop(0);
     },
     onCycleMode: () => {
       presenter.cycleMode();
@@ -306,6 +266,23 @@ function runInteractive(opts) {
       sim.camera.nudge(dYaw, dPitch, dStrafe);
     },
   });
+
+  session = createTerminalSession({
+    onKey,
+    onResize: () => {
+      const sz = getTermSize();
+      cols = sz.cols;
+      rows = sz.rows;
+      fb.resize(cols, rows);
+      presenter.resize(cols, rows);
+    },
+    onCleanup: () => {
+      running = false;
+      if (timer) clearTimeout(timer);
+    },
+  });
+
+  session.start();
 
   const frameBudgetMs = 1000 / opts.fps;
 
@@ -339,7 +316,7 @@ function runInteractive(opts) {
       : null;
 
     const frameStr = presenter.present(fb, hudLine);
-    process.stdout.write(frameStr);
+    session.write(frameStr);
 
     const elapsed = performance.now() - now;
     const waitMs = Math.max(1, Math.round(frameBudgetMs - elapsed));

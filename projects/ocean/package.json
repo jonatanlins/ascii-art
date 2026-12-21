@@ -5,7 +5,11 @@
   "description": "Real-time procedural 3D underwater terminal animation engine with TrueColor 24-bit rendering and articulated marine fauna",
   "type": "module",
   "author": "Jonatan Lins",
-  "repository": "jonatanlins/cli-ocean",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jonatanlins/ascii-art.git",
+    "directory": "projects/ocean"
+  },
   "bin": {
     "cli-ocean": "./bin/cli-ocean.mjs"
   },

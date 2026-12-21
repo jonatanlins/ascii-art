@@ -1,0 +1,44 @@
+{
+  "name": "ascii-art",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A collection of real-time terminal ASCII & TrueColor art animations in pure zero-dependency Node.js.",
+  "type": "module",
+  "author": "Jonatan Lins",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jonatanlins/ascii-art.git"
+  },
+  "bin": {
+    "ascii-art": "./bin/ascii-art.mjs",
+    "cli-ocean": "./projects/ocean/bin/cli-ocean.mjs",
+    "cli-fire": "./projects/fire/bin/fire.mjs",
+    "cli-rubiks-cube": "./projects/rubiks-cube/bin/cube.js"
+  },
+  "scripts": {
+    "start": "node bin/ascii-art.mjs",
+    "ocean": "node projects/ocean/bin/cli-ocean.mjs",
+    "fire": "node projects/fire/bin/fire.mjs",
+    "cube": "node projects/rubiks-cube/bin/cube.js",
+    "rubiks-cube": "node projects/rubiks-cube/bin/cube.js",
+    "test": "node shared/test/shared.test.mjs && node projects/ocean/test/verify.mjs && node projects/fire/test/fire.test.mjs && node projects/rubiks-cube/test/cube.test.js",
+    "bench:ocean": "node projects/ocean/bin/cli-ocean.mjs --benchmark 120 --seed 42"
+  },
+  "keywords": [
+    "ascii-art",
+    "terminal",
+    "cli",
+    "javascript",
+    "nodejs",
+    "truecolor",
+    "3d",
+    "procedural-generation",
+    "rubiks-cube",
+    "doom-fire",
+    "monorepo"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

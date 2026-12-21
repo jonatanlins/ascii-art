@@ -1,3 +1,4 @@
+import { renderHalfBlockGrid } from '../../../shared/ansi.mjs';
 import { dot, mulMat, mulVec, rotX, rotY } from './math.js';
 
 const BLACK = [14, 14, 16];
@@ -85,37 +86,19 @@ export class Renderer {
 
   /** Serialize the pixel grid to an ANSI string. */
   toAnsi(truecolor, helpLine) {
-    const fg = (c) => truecolor ? `\x1b[38;2;${c[0]};${c[1]};${c[2]}m` : `\x1b[38;5;${to256(c)}m`;
-    const bg = (c) => truecolor ? `\x1b[48;2;${c[0]};${c[1]};${c[2]}m` : `\x1b[48;5;${to256(c)}m`;
-    let out = '\x1b[H';
-    const cubeRows = this.rows - 1;
-    for (let r = 0; r < cubeRows; r++) {
-      let last = '';
-      for (let x = 0; x < this.cols; x++) {
-        const top = this.color[(r * 2) * this.w + x];
-        const bot = this.color[(r * 2 + 1) * this.w + x];
-        let s;
-        if (!top && !bot) s = '\x1b[0m ';
-        else if (top && bot) s = fg(top) + bg(bot) + '▀';
-        else if (top) s = '\x1b[49m' + fg(top) + '▀';
-        else s = '\x1b[49m' + fg(bot) + '▄';
-        const key = s.slice(0, -1);
-        out += key === last ? s.slice(-1) : s;
-        last = key;
-      }
-      out += '\x1b[0m\r\n';
-    }
-    out += '\x1b[0m\x1b[2K' + helpLine.slice(0, this.cols);
-    return out;
+    return renderHalfBlockGrid({
+      cols: this.cols,
+      rows: this.rows,
+      getPixel: (x, y) => this.color[y * this.w + x],
+      truecolor,
+      syncOutput: true,
+      lineEnding: '\r\n',
+      footerLine: helpLine,
+    });
   }
 }
 
 function mulMatTurn(anim) {
   // Imported lazily-free: build turn matrix without a circular import.
   return anim.matrix;
-}
-
-function to256([r, g, b]) {
-  const q = (v) => Math.round(v / 255 * 5);
-  return 16 + 36 * q(r) + 6 * q(g) + q(b);
 }

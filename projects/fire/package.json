@@ -1,0 +1,33 @@
+{
+  "name": "cli-fire",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Classic Doom fire algorithm animated in your terminal with half-block TrueColor rendering",
+  "type": "module",
+  "author": "Jonatan Lins",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jonatanlins/ascii-art.git",
+    "directory": "projects/fire"
+  },
+  "bin": {
+    "cli-fire": "./bin/fire.mjs"
+  },
+  "scripts": {
+    "start": "node bin/fire.mjs",
+    "test": "node test/fire.test.mjs",
+    "record:demo": "bash scripts/render-media.sh"
+  },
+  "keywords": [
+    "doom-fire",
+    "ascii-art",
+    "terminal",
+    "truecolor",
+    "cli",
+    "nodejs"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

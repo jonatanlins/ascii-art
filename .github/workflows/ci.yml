@@ -28,6 +28,9 @@ jobs:
       - name: Smoke benchmark (ocean)
         run: node projects/ocean/bin/cli-ocean.mjs --benchmark 5 --seed 42
 
+      - name: Smoke benchmark (nitrosh)
+        run: node projects/nitrosh/bin/nitrosh.mjs --benchmark 5 --seed 42
+
   nix:
     runs-on: ubuntu-latest
     steps:

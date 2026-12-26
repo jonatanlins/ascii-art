@@ -1,0 +1,36 @@
+{
+  "name": "nitrosh",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency Top Gear-inspired pseudo-3D terminal arcade racer",
+  "type": "module",
+  "author": "Jonatan Lins",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jonatanlins/ascii-art.git",
+    "directory": "projects/nitrosh"
+  },
+  "bin": {
+    "nitrosh": "./bin/nitrosh.mjs"
+  },
+  "scripts": {
+    "start": "node bin/nitrosh.mjs",
+    "test": "node test/nitrosh.test.mjs",
+    "bench": "node bin/nitrosh.mjs --benchmark 120 --seed 42",
+    "record:demo": "bash scripts/render-media.sh"
+  },
+  "keywords": [
+    "terminal-game",
+    "racing",
+    "top-gear",
+    "pseudo-3d",
+    "ascii-art",
+    "truecolor",
+    "cli",
+    "nodejs"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

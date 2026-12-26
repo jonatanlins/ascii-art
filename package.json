@@ -13,7 +13,8 @@
     "ascii-art": "./bin/ascii-art.mjs",
     "cli-ocean": "./projects/ocean/bin/cli-ocean.mjs",
     "cli-fire": "./projects/fire/bin/fire.mjs",
-    "cli-rubiks-cube": "./projects/rubiks-cube/bin/cube.js"
+    "cli-rubiks-cube": "./projects/rubiks-cube/bin/cube.js",
+    "nitrosh": "./projects/nitrosh/bin/nitrosh.mjs"
   },
   "scripts": {
     "start": "node bin/ascii-art.mjs",
@@ -21,8 +22,10 @@
     "fire": "node projects/fire/bin/fire.mjs",
     "cube": "node projects/rubiks-cube/bin/cube.js",
     "rubiks-cube": "node projects/rubiks-cube/bin/cube.js",
-    "test": "node shared/test/shared.test.mjs && node projects/ocean/test/verify.mjs && node projects/fire/test/fire.test.mjs && node projects/rubiks-cube/test/cube.test.js",
-    "bench:ocean": "node projects/ocean/bin/cli-ocean.mjs --benchmark 120 --seed 42"
+    "nitrosh": "node projects/nitrosh/bin/nitrosh.mjs",
+    "test": "node shared/test/shared.test.mjs && node projects/ocean/test/verify.mjs && node projects/fire/test/fire.test.mjs && node projects/rubiks-cube/test/cube.test.js && node projects/nitrosh/test/nitrosh.test.mjs",
+    "bench:ocean": "node projects/ocean/bin/cli-ocean.mjs --benchmark 120 --seed 42",
+    "bench:nitrosh": "node projects/nitrosh/bin/nitrosh.mjs --benchmark 120 --seed 42"
   },
   "keywords": [
     "ascii-art",

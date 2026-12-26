@@ -51,6 +51,7 @@
           fire = mkApp "cli-fire";
           rubiks-cube = mkApp "cli-rubiks-cube";
           cube = mkApp "cli-rubiks-cube";
+          nitrosh = mkApp "nitrosh";
         }
       );
 

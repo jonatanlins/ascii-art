@@ -42,6 +42,18 @@ npm run fire
 
 ---
 
+### [NitroSH](projects/nitrosh/README.md)
+
+![NitroSH Demo](projects/nitrosh/assets/demo.gif)
+
+A zero-dependency pseudo-3D terminal arcade racer heavily inspired by SNES *Top Gear* (1992), featuring 4 handcrafted tracks, 4 selectable cars, 5-speed automatic/manual gearbox, Nitro boosts, fuel & Pit Lane strategy, slipstream drafting, and Grand Prix mode.
+
+```bash
+npm run nitrosh
+```
+
+---
+
 ## Requirements
 
 - **Node.js ≥ 20** (tested on Node.js 20 and 24)
@@ -61,6 +73,7 @@ Launch a specific project directly (forwarding any CLI flags):
 npm run ocean
 npm run fire
 npm run cube
+npm run nitrosh
 node bin/ascii-art.mjs ocean --biome abyss --hud
 ```
 
@@ -69,7 +82,7 @@ Optional global CLI link:
 ```bash
 npm link
 ascii-art            # Interactive picker
-ascii-art fire --hud # Or cli-ocean / cli-fire / cli-rubiks-cube
+ascii-art fire --hud # Or cli-ocean / cli-fire / cli-rubiks-cube / nitrosh
 ```
 
 ### Run with Nix
@@ -81,10 +94,11 @@ nix run github:jonatanlins/ascii-art            # Interactive picker
 nix run github:jonatanlins/ascii-art#ocean      # CLI Ocean
 nix run github:jonatanlins/ascii-art#fire       # CLI Fire
 nix run github:jonatanlins/ascii-art#cube       # CLI Rubik's Cube
+nix run github:jonatanlins/ascii-art#nitrosh    # NitroSH
 nix run github:jonatanlins/ascii-art#ocean -- --biome abyss --hud
 ```
 
-Install all four CLIs (`ascii-art`, `cli-ocean`, `cli-fire`, `cli-rubiks-cube`) into your profile:
+Install all five CLIs (`ascii-art`, `cli-ocean`, `cli-fire`, `cli-rubiks-cube`, `nitrosh`) into your profile:
 
 ```bash
 nix profile install github:jonatanlins/ascii-art
@@ -112,7 +126,8 @@ ascii-art/
 ├── projects/
 │   ├── ocean/               # Procedural 3D underwater engine
 │   ├── fire/                # Classic Doom fire algorithm
-│   └── rubiks-cube/         # Interactive 3D Rubik's Cube
+│   ├── rubiks-cube/         # Interactive 3D Rubik's Cube
+│   └── nitrosh/             # Top Gear-inspired pseudo-3D terminal racer
 └── .github/workflows/ci.yml # Node 20 & 24 test + smoke checks, Nix flake check
 ```
 
@@ -126,12 +141,14 @@ ascii-art/
 ## Scripts & Testing
 
 ```bash
-npm start          # Launch interactive project picker
-npm test           # Run all 4 test suites (shared, ocean, fire, rubiks-cube)
-npm run ocean      # Launch CLI Ocean
-npm run fire       # Launch CLI Fire
-npm run cube       # Launch CLI Rubik's Cube
-npm run bench:ocean # Run 120-frame headless CLI Ocean benchmark
+npm start             # Launch interactive project picker
+npm test              # Run all 5 test suites (shared, ocean, fire, rubiks-cube, nitrosh)
+npm run ocean         # Launch CLI Ocean
+npm run fire          # Launch CLI Fire
+npm run cube          # Launch CLI Rubik's Cube
+npm run nitrosh       # Launch NitroSH
+npm run bench:ocean   # Run 120-frame headless CLI Ocean benchmark
+npm run bench:nitrosh # Run 120-frame headless NitroSH benchmark
 ```
 
 ## License

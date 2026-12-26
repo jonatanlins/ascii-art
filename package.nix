@@ -39,6 +39,7 @@ stdenvNoCC.mkDerivation {
     ${packageJson.scripts.test}
     node bin/ascii-art.mjs --list
     node projects/ocean/bin/cli-ocean.mjs --benchmark 5 --seed 42
+    node projects/nitrosh/bin/nitrosh.mjs --benchmark 5 --seed 42
     runHook postCheck
   '';
 
@@ -68,6 +69,8 @@ stdenvNoCC.mkDerivation {
     "$out/bin/cli-fire" --help >/dev/null
     cube_out="$("$out/bin/cli-rubiks-cube" 2>&1 || true)"
     echo "$cube_out" | grep -q "needs an interactive terminal"
+    "$out/bin/nitrosh" --help >/dev/null
+    "$out/bin/nitrosh" --benchmark 5 --seed 42
     runHook postInstallCheck
   '';
 

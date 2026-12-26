@@ -32,6 +32,13 @@ const PROJECTS = [
     description: "Interactive 3D z-buffered Rubik's Cube with animated layer turns",
     entry: fileURLToPath(new URL('../projects/rubiks-cube/bin/cube.js', import.meta.url)),
   },
+  {
+    id: 'nitrosh',
+    aliases: ['nitro', 'race'],
+    name: 'NitroSH',
+    description: 'Zero-dependency Top Gear-inspired pseudo-3D terminal arcade racer',
+    entry: fileURLToPath(new URL('../projects/nitrosh/bin/nitrosh.mjs', import.meta.url)),
+  },
 ];
 
 function findProject(name) {
